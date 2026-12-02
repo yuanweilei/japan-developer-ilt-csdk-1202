@@ -13,6 +13,8 @@ import { NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { getBaseUrl } from "src/lib/utils";
 
+export const revalidate = 5;
+
 type PageProps = {
   params: Promise<{
     site: string;
@@ -89,7 +91,7 @@ export const generateStaticParams = async () => {
 // Metadata fields for the page.
 export const generateMetadata = async ({ params }: PageProps) => {
   const baseUrl = getBaseUrl();
-  
+
   const { path, site, locale } = await params;
 
   // Canonical URL: base URL + content path only (no site/locale segments)
