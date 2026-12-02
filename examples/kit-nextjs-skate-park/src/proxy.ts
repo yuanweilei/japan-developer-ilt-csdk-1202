@@ -1,4 +1,4 @@
-import { type NextRequest } from 'next/server';
+import { NextRequest } from 'next/server';
 import {
   defineProxy,
   AppRouterMultisiteProxy,
@@ -68,8 +68,32 @@ const personalize = new PersonalizeProxy({
   skip: () => false,
 });
 
+function getSitePrefixedRequest(req: NextRequest): NextRequest {
+  const [siteName, ...pathSegments] = req.nextUrl.pathname
+    .split('/')
+    .filter(Boolean);
+
+  const isConfiguredSite = sites.some((site) => site.name === siteName);
+  if (
+    !siteName ||
+    routing.locales.includes(siteName) ||
+    (!pathSegments.length && !isConfiguredSite)
+  ) {
+    return req;
+  }
+
+  const url = req.nextUrl.clone();
+  url.pathname = `/${pathSegments.join('/')}`;
+  url.searchParams.delete('sc_site');
+  url.searchParams.set('site', siteName);
+
+  return new NextRequest(url, req);
+}
+
 export default function proxy(req: NextRequest) {
-  return defineProxy(locale, multisite, redirects, personalize).exec(req);
+  return defineProxy(locale, multisite, redirects, personalize).exec(
+    getSitePrefixedRequest(req),
+  );
 }
 
 export const config = {
