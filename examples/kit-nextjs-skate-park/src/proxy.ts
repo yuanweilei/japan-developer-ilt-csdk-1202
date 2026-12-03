@@ -91,7 +91,7 @@ function getSitePrefixedRequest(req: NextRequest): NextRequest {
 }
 
 export default function proxy(req: NextRequest) {
-  if (process.env.NEXT_PUBLIC_USE_SIGNLE_DOMAIN === "true") {
+  if (process.env.NEXT_PUBLIC_USE_SINGLE_DOMAIN === "true") {
     return defineProxy(locale, multisite, redirects, personalize).exec(
       getSitePrefixedRequest(req),
     );
