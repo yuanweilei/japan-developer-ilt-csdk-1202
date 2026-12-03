@@ -1,14 +1,14 @@
-import { NextRequest } from 'next/server';
+import { NextRequest } from "next/server";
 import {
   defineProxy,
   AppRouterMultisiteProxy,
   PersonalizeProxy,
   RedirectsProxy,
   LocaleProxy,
-} from '@sitecore-content-sdk/nextjs/proxy';
-import sites from '.sitecore/sites.json';
-import scConfig from 'sitecore.config';
-import { routing } from './i18n/routing';
+} from "@sitecore-content-sdk/nextjs/proxy";
+import sites from ".sitecore/sites.json";
+import scConfig from "sitecore.config";
+import { routing } from "./i18n/routing";
 
 const locale = new LocaleProxy({
   /**
@@ -70,7 +70,7 @@ const personalize = new PersonalizeProxy({
 
 function getSitePrefixedRequest(req: NextRequest): NextRequest {
   const [siteName, ...pathSegments] = req.nextUrl.pathname
-    .split('/')
+    .split("/")
     .filter(Boolean);
 
   const isConfiguredSite = sites.some((site) => site.name === siteName);
@@ -83,17 +83,21 @@ function getSitePrefixedRequest(req: NextRequest): NextRequest {
   }
 
   const url = req.nextUrl.clone();
-  url.pathname = `/${pathSegments.join('/')}`;
-  url.searchParams.delete('sc_site');
-  url.searchParams.set('site', siteName);
+  url.pathname = `/${pathSegments.join("/")}`;
+  url.searchParams.delete("sc_site");
+  url.searchParams.set("site", siteName);
 
   return new NextRequest(url, req);
 }
 
 export default function proxy(req: NextRequest) {
-  return defineProxy(locale, multisite, redirects, personalize).exec(
-    getSitePrefixedRequest(req),
-  );
+  if (process.env.NEXT_PUBLIC_USE_SIGNLE_DOMAIN === "true") {
+    return defineProxy(locale, multisite, redirects, personalize).exec(
+      getSitePrefixedRequest(req),
+    );
+  } else {
+    return defineProxy(locale, multisite, redirects, personalize).exec(req);
+  }
 }
 
 export const config = {
@@ -107,7 +111,7 @@ export const config = {
    * 7. all root files inside /public
    */
   matcher: [
-    '/',
-    '/((?!api/|\\.well-known/|sitemap|robots|llms|_next/|healthz|sitecore/api/|-/|favicon.ico|sc_logo.svg|ai/).*)',
+    "/",
+    "/((?!api/|\\.well-known/|sitemap|robots|llms|_next/|healthz|sitecore/api/|-/|favicon.ico|sc_logo.svg|ai/).*)",
   ],
 };

@@ -59,7 +59,10 @@ export default async function Page({ params, searchParams }: PageProps) {
     components,
   );
 
-  if (!page.mode.isEditing) {
+  if (
+    !page.mode.isEditing &&
+    process.env.NEXT_PUBLIC_USE_SIGNLE_DOMAIN === "true"
+  ) {
     page = addSiteNameToInternalLinks(page, site);
     componentProps = addSiteNameToInternalLinks(componentProps, site);
   }
