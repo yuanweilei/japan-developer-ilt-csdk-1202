@@ -12,6 +12,7 @@ import Providers from "src/Providers";
 import { NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { getBaseUrl } from "src/lib/utils";
+import { addSiteNameToInternalLinks } from "src/lib/sitecore-links";
 
 export const revalidate = 5;
 
@@ -52,11 +53,16 @@ export default async function Page({ params, searchParams }: PageProps) {
   }
 
   // Fetch the component data from Sitecore (Likely will be deprecated)
-  const componentProps = await client.getComponentData(
+  let componentProps = await client.getComponentData(
     page.layout,
     {},
     components,
   );
+
+  if (!page.mode.isEditing) {
+    page = addSiteNameToInternalLinks(page, site);
+    componentProps = addSiteNameToInternalLinks(componentProps, site);
+  }
 
   return (
     <NextIntlClientProvider>
